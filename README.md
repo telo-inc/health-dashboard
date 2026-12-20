@@ -26,7 +26,8 @@ to read or change.
 
 - An iPhone with Apple Health data (an Apple Watch makes it much richer).
 - The telo app. It is the bridge between Apple Health and your AI.
-- An AI coding agent on your computer: Claude Code, Codex or Cursor.
+- An AI agent on your computer: Claude Code, Codex (the agent that comes with ChatGPT) or Cursor.
+  Any other agent that can edit files and connect to an MCP server works too.
 
 ## Set it up
 
@@ -42,7 +43,7 @@ to read or change.
 # Claude Code
 claude mcp add --transport http --scope user telo https://telo.health/mcp
 
-# Codex
+# ChatGPT (Codex)
 codex mcp add telo --url https://telo.health/mcp
 codex mcp login telo
 ```
