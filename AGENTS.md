@@ -13,14 +13,16 @@ Everything you need is in this file. Read it fully before the first refresh.
 2. Ask, one question at a time, and save the answers in `my-notes.md`: their first name, their main
    goal, their age and sex (only used for the fitness age estimate; they can skip it), and any
    daily targets they already follow (steps, calories, protein, hours of sleep). Targets are
-   optional. Never suggest a target yourself.
+   optional. Never suggest a target yourself. Write `my-notes.md` as a short list, one line per
+   answer (`- Name: Sam`), and write `skipped` for anything they did not answer.
 3. Run a refresh (below).
 
 ## When the person says "refresh my dashboard"
 
-1. Call `data_status`. If it returns a `next_step` or `setup` message, relay it, and stop if there
+1. Call `data_status`. If `next_step` or `setup` is not null, relay its message, and stop if there
    is no data at all. If `refresh.message` or `last_night.message` says recent data may be missing
-   (for example the iPhone is locked), pass that on in your closing sentence.
+   (for example the iPhone is locked), pass that on in your closing sentence, on the first run too,
+   and offer to refresh again once they have done what it asks.
 2. Read `my-notes.md` if it exists, and the current `data.js` if it exists, so you can say what
    changed.
 3. Pull the last **14 days**: `from` is today minus 13 days and `to` is today, both in the
@@ -44,9 +46,10 @@ Everything you need is in this file. Read it fully before the first refresh.
 - **Keep timestamps exactly as telo returns them.** They carry the person's local UTC offset. Do
   not convert to UTC and do not reformat.
 - Round to what a person reads. Whole numbers: steps, kcal, grams, mL, minutes, heart rate. One
-  decimal: HRV, weight, VO2 max, breathing rate, kilometres, `load`, `atl`, `ctl`, `tsb` and the
-  baselines. Two decimals: `ratio`. Three: `spo2_avg`, kept as a fraction (0.953).
-- Today is a partial day. Never compare today's steps, exercise or energy with a full day.
+  decimal: HRV, weight, VO2 max, breathing rate, `load`, `atl`, `ctl`, `tsb` and the
+  baselines. Two decimals: `ratio` and kilometres (a swim is 1.55 km, not 1.6). Three: `spo2_avg`, kept as a fraction (0.953).
+- Today is a partial day. Never compare today's steps, exercise or energy with a full day. Today's
+  `load` row is written as returned and may be quoted.
 - If a result is `truncated`, ask again with a shorter range. Never write a partial result.
 - If a result carries `plan_limit`, the person's plan cut the range. Write what came back, and put
   one plain sentence in `plan_limit` saying which days are shown and that telo Pro reads the full
@@ -55,15 +58,18 @@ Everything you need is in this file. Read it fully before the first refresh.
   most recent `hrv_sdnn` row whose `status` is `available`, for `rhr` the most recent
   `resting_heart_rate` one, and copy `baseline_mean` and `baseline_sd`. Omit a key with no
   available row.
-- With no `my-notes.md`: `name` is `null`, `targets` is `{}` and `profile` is left out.
+- Anything `my-notes.md` does not answer is left empty: `name` is `null` without a name, `targets`
+  holds only the targets they gave (`{}` with none), and `profile` is left out unless they gave
+  both age and sex. The same goes when there is no `my-notes.md`.
 - **Do not write a readiness, energy or fitness age number.** The page works those out from the
-  data with fixed arithmetic (see `scores()` in `index.html`). You may quote them in `verdict` only
-  after reading them off the page, never by guessing. If the person asks how a score is made,
-  explain the formula from the code.
+  data with fixed arithmetic (see `scores()` in `index.html`), so leave those numbers out of
+  `verdict` and `notes` too. Readiness and energy need a night whose `date` is today; without one
+  the page says so. If the person asks how a score is made, explain the formula from the code.
 
 ### Rules for the words you write (`verdict` and `notes`)
 
-- `verdict.headline`: at most 6 words. It is set very large, so it has to be short.
+- `verdict.headline`: at most 6 words, as one sentence or two short ones (the page sets the second
+  in a lighter colour). It is set very large, so it has to be short.
   `verdict.detail`: at most 3 sentences.
 - Each of the four `notes` is **one sentence of at most 16 words**: the single most interesting
   thing in that tab, not a list of readings. The page already shows the numbers. `sleep` is about
@@ -128,7 +134,8 @@ round. `hr_avg` ← `vitals.heart_rate_bpm.avg`, `hrv_avg` ← `vitals.hrv_sdnn_
 `vitals.oxygen_saturation.avg`, `resp_avg` ← `vitals.respiratory_rate.avg`. A missing `vitals`
 entry is `null`. If `stages_exceed_window` is true, set the four stage fields to `null`.
 
-**`workouts`**: every session returned, walks included (the page draws them apart). `start` ←
+**`workouts`**: every session returned, walks included (the page draws them apart). `date` ←
+`date`, `start` ←
 `start_at`, `duration_min` ← `duration_s` / 60, `distance_km` ← `distance_m` / 1000, `kcal` ←
 `energy_kcal`; `activity`, `title`, `avg_hr` and `max_hr` as returned. Leave out `uuid` and
 `source`.
@@ -137,7 +144,8 @@ entry is `null`. If `stages_exceed_window` is true, set the four stage fields to
 same names, `ratio` ← `acute_chronic_ratio`. Ignore the `trimp_*` fields. Load does not count
 walks; that is expected.
 
-**`generated_at`**: the current local time with the same UTC offset the session timestamps carry.
+**`generated_at`**: the current local time from the system clock (run `date`), written with the
+same UTC offset the session timestamps carry.
 
 ## When the person asks to change the dashboard
 

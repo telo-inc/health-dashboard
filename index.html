@@ -291,7 +291,7 @@ function bubbles(w, h) {
 		const list = (by[d.date] || []).slice().sort((a, b) => (num(b.duration_min) || 0) - (num(a.duration_min) || 0));
 		list.forEach((x, j) => {
 			const rr = rOf(x), walk = x.activity === "walking"; y -= rr;
-			s += `<circle class="pop" ${delay(i + j * .4, n, .7)} cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" r="${(walk ? rr - 1 : rr).toFixed(1)}" fill="${walk ? "none" : sportFill(x.activity)}" stroke="${cssv("--fg")}" stroke-opacity="${walk ? .45 : 0}" stroke-width="1.8"><title>${esc(dShort(x.date))} ${clock(x.start)}: ${esc(cap(x.title || x.activity))}, ${f0(num(x.duration_min))} min${num(x.distance_km) ? `, ${f1(x.distance_km)} km` : ""}</title></circle>`;
+			s += `<circle class="pop" ${delay(i + j * .4, n, .7)} cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" r="${(walk ? rr - 1 : rr).toFixed(1)}" fill="${walk ? "none" : sportFill(x.activity)}" stroke="${cssv("--fg")}" stroke-opacity="${walk ? .45 : 0}" stroke-width="1.8"><title>${esc(dShort(x.date))} ${clock(x.start)}: ${esc(cap(x.title || x.activity))}, ${f0(num(x.duration_min))} min${num(x.distance_km) ? `, ${km(x.distance_km)} km` : ""}</title></circle>`;
 			y -= rr + 4;
 		});
 	});
@@ -357,6 +357,8 @@ function scores() {
 	}
 	return { parts, readiness, energy, fit, rhr: lastOf(days, "rhr")?.v };
 }
+// Short distances keep two decimals, so a 1.55 km swim does not read as 1.6.
+const km = v => +v < 10 ? (+v).toFixed(2).replace(/\.?0+$/, "") : f1(v);
 const readyWord = v => v >= 85 ? "Primed" : v >= 70 ? "Ready" : v >= 55 ? "Steady" : "Run down";
 // The dial sweeps to the score and its end point beats at the person's resting heart rate.
 function dial(w, h, S) {
@@ -445,7 +447,7 @@ function trainingTab() {
 	const real = workouts.filter(x => x.activity !== "walking"), ld = load[load.length - 1], ratio = ld ? num(ld.ratio) : null;
 	const by = {}; for (const x of workouts) by[x.activity] = (by[x.activity] || 0) + (num(x.duration_min) || 0);
 	const acts = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5);
-	const row = x => `<div><i style="background:${sportFill(x.activity)}"></i><b>${esc(cap(x.title || x.activity))}</b><span>${esc(dDow(x.date))} ${esc(dShort(x.date))}, ${clock(x.start)}</span><span class="n">${f0(num(x.duration_min))} min</span><span class="n">${num(x.distance_km) ? f1(x.distance_km) + " km" : ""}</span></div>`;
+	const row = x => `<div><i style="background:${sportFill(x.activity)}"></i><b>${esc(cap(x.title || x.activity))}</b><span>${esc(dDow(x.date))} ${esc(dShort(x.date))}, ${clock(x.start)}</span><span class="n">${f0(num(x.duration_min))} min</span><span class="n">${num(x.distance_km) ? km(x.distance_km) + " km" : ""}</span></div>`;
 	return `<div class="grid">${head("Training", "training")}
 		${card("1/9", "", `<div class="cap">Each circle is a session<span class="keys">${acts.map(([a, m]) => `<span><i ${a === "walking" ? `class="ring"` : `style="background:${sportFill(a)}"`}></i>${esc(cap(a))} ${hm(m)}</span>`).join("")}</span></div>` + chart((w, h) => bubbles(w, h)))}
 		${card("9/13", "amber", `<div class="cap">Sessions, not counting walks</div><div class="num xl"><span data-count="${real.length}">${real.length}</span></div><div class="two">${stat("Time training", hm(real.reduce((a, x) => a + (num(x.duration_min) || 0), 0)))}${stat("Distance", f0(real.reduce((a, x) => a + (num(x.distance_km) || 0), 0)), "km")}</div>`)}
