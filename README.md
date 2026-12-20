@@ -26,7 +26,8 @@ to read or change.
 
 - An iPhone with Apple Health data (an Apple Watch makes it much richer).
 - The telo app. It is the bridge between Apple Health and your AI.
-- An AI agent on your computer: Claude Code, Codex (the agent that comes with ChatGPT) or Cursor.
+- An AI agent on your computer: the Claude app (Code tab), Codex (the agent that comes with
+  ChatGPT) or Cursor. These need a paid plan.
   Any other agent that can edit files and connect to an MCP server works too.
 
 ## Set it up
@@ -38,37 +39,37 @@ to read or change.
 **2. Download this folder** (Code → Download ZIP) and open the zip. You get a folder called
 `health-dashboard-main`, usually in Downloads.
 
-**3. Add telo to your agent.** Open the Terminal app and paste the line for yours.
+**3. Open the folder in your agent.** No Terminal needed: in the Claude desktop app, open the
+**Code** tab, click the folder name under the message box and choose `health-dashboard-main`. The
+Codex app works the same way.
 
-```bash
-# Claude Code
-claude mcp add --transport http --scope user telo https://telo.health/mcp
-
-# ChatGPT (Codex)
-codex mcp add telo --url https://telo.health/mcp
-codex mcp login telo
-```
-
-**4. Open this folder in your agent**, in the same Terminal window:
-
-```bash
-cd ~/Downloads/health-dashboard-main
-claude        # or: codex
-```
-
-**5. Sign in to telo.** In Claude Code, type `/mcp`, choose telo and authenticate: your browser
-opens, sign in with the same email you used in the app. In Codex, `codex mcp login telo` already
-did this.
-
-Cursor and other assistants: [connection guides](https://telo.health/guides).
-
-**6. Paste this:**
+**4. Paste this:**
 
 ```
 Set up my dashboard.
 ```
 
-Your agent asks your name and goal, reads your last 14 days and opens the page.
+The first time, your agent offers to connect telo: allow it, sign in with the same email you used
+in the app, and send the message again. Then it asks your name and goal, reads your last 14 days
+and opens the page.
+
+<details>
+<summary>Prefer the Terminal?</summary>
+
+```bash
+# Claude Code
+claude mcp add --transport http --scope user telo https://telo.health/mcp
+cd ~/Downloads/health-dashboard-main && claude
+# then type /mcp, choose telo and authenticate
+
+# ChatGPT (Codex)
+codex mcp add telo --url https://telo.health/mcp
+codex mcp login telo
+cd ~/Downloads/health-dashboard-main && codex
+```
+
+Cursor and other assistants: [connection guides](https://telo.health/guides).
+</details>
 
 ## Every morning
 

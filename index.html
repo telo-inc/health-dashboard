@@ -165,7 +165,7 @@ body.flow { display: block; overflow: auto; }
 const SAMPLE = !window.DASHBOARD;
 const D = window.DASHBOARD || window.DASHBOARD_EXAMPLE || {};
 const days = D.days || [], nights = D.nights || [], workouts = D.workouts || [], load = D.load || [];
-const base = D.baselines || {}, targets = D.targets || {}, notes = D.notes || {};
+const base = { ...(D.baselines || {}) }, targets = D.targets || {}, notes = D.notes || {};
 
 // ---------- helpers ----------
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -188,6 +188,15 @@ const clockH = s => { const t = clock(s); if (!t) return null; const h = +t.slic
 const asleep = n => (num(n.deep_min) || 0) + (num(n.core_min) || 0) + (num(n.rem_min) || 0);
 const cap = s => String(s || "").replace(/^./, c => c.toUpperCase());
 const dates = days.map(d => d.date);
+// With no baseline from telo (the Free plan has none), the usual range is the person's own days
+// on the page, leaving out the latest reading so it is not compared with itself.
+for (const k of ["hrv", "rhr"]) {
+	if (base[k] && base[k].sd) continue;
+	const v = present(col(days, k)).slice(0, -1); if (v.length < 4) continue;
+	base[k] = { mean: mean(v), sd: Math.max(sdev(v), mean(v) * .03) };
+}
+// Minutes trained per day, for when there is no training load to draw.
+const trained = days.map(d => { const m = workouts.filter(x => x.date === d.date && x.activity !== "walking").reduce((a, x) => a + (num(x.duration_min) || 0), 0); return m || (workouts.length ? 0 : null); });
 const delay = (i, n, span = .5) => `style="animation-delay:${(i / Math.max(1, n) * span).toFixed(2)}s"`;
 
 // ---------- drawings: each one is a function of the box it gets ----------
@@ -424,7 +433,7 @@ function today() {
 	const tot = nt ? asleep(nt) + (num(nt.awake_min) || 0) || 1 : 1;
 	const night = nt ? card("7/10", "violet", `<div class="cap">Last night, ${clock(nt.start)} to ${clock(nt.end)}</div><div class="num">${hmBig(asleep(nt))}</div><div class="sub">${ss ? `${Math.abs(asleep(nt) - sm) < ss ? "Inside" : asleep(nt) > sm ? "Above" : "Below"} your usual <b>${hm(sm - ss)} to ${hm(sm + ss)}</b>` : ""}</div><div class="stages">${STAGE.map(([k, c]) => `<i style="background:${c === "#2a1a9e" ? "#1a0f6b" : c === "#8f82ff" ? "#a79cff" : "#f3f1ea"};flex:${(num(nt[k]) || 0) / tot}"></i>`).join("")}</div><div class="keys"><span>Deep ${hm(num(nt.deep_min))}</span><span>Core ${hm(num(nt.core_min))}</span><span>REM ${hm(num(nt.rem_min))}</span></div>`)
 		: card("7/10", "violet", `<div class="cap">Last night</div><div class="empty">No night recorded.</div>`);
-	const loadCard = card("10/13", "", `<div class="cap">Training load</div>${ld ? `<div class="num">${ratio == null ? "–" : ratio.toFixed(2)}<small>${loadWord(ratio)}</small></div><div class="sub">Last 7 days against last 42</div>` + chart((w, h) => bars(w, h, { values: load.slice(-days.length).map(x => num(x.load)), labels: false, unit: "min" })) : `<div class="empty">Needs a few more days of workouts.</div>`}`);
+	const loadCard = card("10/13", "", `<div class="cap">${ld ? "Training load" : "Training"}</div>${ld ? `<div class="num">${ratio == null ? "–" : ratio.toFixed(2)}<small>${loadWord(ratio)}</small></div><div class="sub">Last 7 days against last 42</div>` + chart((w, h) => bars(w, h, { values: load.slice(-days.length).map(x => num(x.load)), labels: false, unit: "min" })) : present(trained).length ? `<div class="num">${hmBig(trained.reduce((a, v) => a + (v || 0), 0))}</div><div class="sub">Time training, last ${days.length} days</div>` + chart((w, h) => bars(w, h, { values: trained, labels: false, unit: "min" })) : `<div class="empty">No workouts in these days.</div>`}`);
 	const kc = lastOf(days, "kcal"), kd = kc ? days[kc.i] : null;
 	const food = kc ? card("9/13", "", `<div class="cap">Food logged, ${esc(dShort(kc.date))}</div><div class="num">${f0(kc.v)}<small>kcal</small></div><div class="sub">Protein <b>${f0(num(kd.protein_g))} g</b>, carbs <b>${f0(num(kd.carbs_g))} g</b>, fat <b>${f0(num(kd.fat_g))} g</b></div>` + chart((w, h) => bars(w, h, { values: col(days, "kcal"), labels: false, unit: "kcal", target: num(targets.kcal) })))
 		: card("9/13", "", `<div class="cap">Food</div><div class="empty">No food logged in Apple Health for these days.</div>`);
@@ -451,7 +460,7 @@ function trainingTab() {
 	return `<div class="grid">${head("Training", "training")}
 		${card("1/9", "", `<div class="cap">Each circle is a session<span class="keys">${acts.map(([a, m]) => `<span><i ${a === "walking" ? `class="ring"` : `style="background:${sportFill(a)}"`}></i>${esc(cap(a))} ${hm(m)}</span>`).join("")}</span></div>` + chart((w, h) => bubbles(w, h)))}
 		${card("9/13", "amber", `<div class="cap">Sessions, not counting walks</div><div class="num xl"><span data-count="${real.length}">${real.length}</span></div><div class="two">${stat("Time training", hm(real.reduce((a, x) => a + (num(x.duration_min) || 0), 0)))}${stat("Distance", f0(real.reduce((a, x) => a + (num(x.distance_km) || 0), 0)), "km")}</div>`)}
-		${card("1/6", "", `<div class="cap">Load: last 7 days against last 42${ld ? `<em>${ratio == null ? "–" : ratio.toFixed(2)} ${loadWord(ratio)}</em>` : ""}</div>` + chart((w, h) => loadLines(w, h)) + (ld ? `<p class="fine">Form ${num(ld.tsb) == null ? "–" : (ld.tsb > 0 ? "+" : "") + f0(ld.tsb)}. Above zero you are fresher than usual, below you are carrying fatigue.</p>` : ""))}
+		${!ld ? card("1/6", "", `<div class="cap">Minutes trained each day</div>` + chart((w, h) => bars(w, h, { values: trained, unit: "min" }))) : card("1/6", "", `<div class="cap">Load: last 7 days against last 42${ld ? `<em>${ratio == null ? "–" : ratio.toFixed(2)} ${loadWord(ratio)}</em>` : ""}</div>` + chart((w, h) => loadLines(w, h)) + (ld ? `<p class="fine">Form ${num(ld.tsb) == null ? "–" : (ld.tsb > 0 ? "+" : "") + f0(ld.tsb)}. Above zero you are fresher than usual, below you are carrying fatigue.</p>` : ""))}
 		${card("6/13", "", `<div class="cap">Latest sessions</div>${real.length ? `<div class="list">${[...real].reverse().slice(0, 5).map(row).join("")}</div>` : `<div class="empty">No workouts in these days.</div>`}`)}</div>`;
 }
 

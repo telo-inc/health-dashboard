@@ -8,8 +8,18 @@ Everything you need is in this file. Read it fully before the first refresh.
 ## When the person says "set up my dashboard"
 
 1. Check that the telo tools are available (`data_status`, `query_daily`, `sessions`,
-   `derived_metrics`). If they are not, stop and walk the person through steps 3 and 5 of
-   `README.md` (add telo, then sign in; in Claude Code that is `/mcp`, choose telo, authenticate). Do not try another data source and do not make up numbers.
+   `derived_metrics`). If they are not, connect telo before anything else. Do not try another data
+   source and do not make up numbers.
+   - Tell the person in one sentence that you need to connect telo, the app that syncs their Apple
+     Health, and offer to run the command for them. Claude Code:
+     `claude mcp add --transport http --scope user telo https://telo.health/mcp`. Codex:
+     `codex mcp add telo --url https://telo.health/mcp`, then `codex mcp login telo`.
+   - Then tell them exactly what to do next, in plain words: start a new session in this same
+     folder, sign in to telo with the email they used in the iPhone app (in Claude Code: type
+     `/mcp`, choose telo, authenticate; the browser opens), and send "Set up my dashboard." again.
+   - If they have not installed the telo app yet, send them to
+     https://telo.health/get?c=github-dashboard first. Without it there is no data to read.
+   - Stop there. Do not continue until the tools are available.
 2. Ask, one question at a time, and save the answers in `my-notes.md`: their first name, their main
    goal, their age and sex (only used for the fitness age estimate; they can skip it), and any
    daily targets they already follow (steps, calories, protein, hours of sleep). Targets are
@@ -51,7 +61,10 @@ Everything you need is in this file. Read it fully before the first refresh.
 - Today is a partial day. Never compare today's steps, exercise or energy with a full day. Today's
   `load` row is written as returned and may be quoted.
 - If a result is `truncated`, ask again with a shorter range. Never write a partial result.
-- If a result carries `plan_limit`, the person's plan cut the range. Write what came back, and put
+- If a result carries `plan_limit`, the person's plan cut the range (telo Free reads the last 7
+  days). The window becomes the days that came back: `days` starts at the first date returned, not
+  14 days ago. `derived_metrics` returns nothing on Free, so `load` is `[]` and `baselines` is
+  `{}`; the page then works out the usual range from the week itself. Write what came back, and put
   one plain sentence in `plan_limit` saying which days are shown and that telo Pro reads the full
   history. State it as a fact, once. Do not push the upgrade anywhere else.
 - `baselines`: `derived_metrics.baselines` has one row per date and metric. For `hrv` take the
