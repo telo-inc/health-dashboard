@@ -35,9 +35,10 @@ to read or change.
 
 [Get telo on the App Store](https://telo.health/get?c=github-dashboard)
 
-**2. Download this folder** (Code → Download ZIP, or `git clone`) and open it in your agent.
+**2. Download this folder** (Code → Download ZIP) and open the zip. You get a folder called
+`health-dashboard-main`, usually in Downloads.
 
-**3. Connect telo to your agent.** Sign in with the same email you used in the app.
+**3. Add telo to your agent.** Open the Terminal app and paste the line for yours.
 
 ```bash
 # Claude Code
@@ -48,9 +49,20 @@ codex mcp add telo --url https://telo.health/mcp
 codex mcp login telo
 ```
 
+**4. Open this folder in your agent**, in the same Terminal window:
+
+```bash
+cd ~/Downloads/health-dashboard-main
+claude        # or: codex
+```
+
+**5. Sign in to telo.** In Claude Code, type `/mcp`, choose telo and authenticate: your browser
+opens, sign in with the same email you used in the app. In Codex, `codex mcp login telo` already
+did this.
+
 Cursor and other assistants: [connection guides](https://telo.health/guides).
 
-**4. Paste this:**
+**6. Paste this:**
 
 ```
 Set up my dashboard.

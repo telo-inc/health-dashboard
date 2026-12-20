@@ -8,8 +8,8 @@ Everything you need is in this file. Read it fully before the first refresh.
 ## When the person says "set up my dashboard"
 
 1. Check that the telo tools are available (`data_status`, `query_daily`, `sessions`,
-   `derived_metrics`). If they are not, stop and show the person the "Connect telo" step of
-   `README.md`. Do not try another data source and do not make up numbers.
+   `derived_metrics`). If they are not, stop and walk the person through steps 3 and 5 of
+   `README.md` (add telo, then sign in; in Claude Code that is `/mcp`, choose telo, authenticate). Do not try another data source and do not make up numbers.
 2. Ask, one question at a time, and save the answers in `my-notes.md`: their first name, their main
    goal, their age and sex (only used for the fitness age estimate; they can skip it), and any
    daily targets they already follow (steps, calories, protein, hours of sleep). Targets are
